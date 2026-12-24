@@ -2,7 +2,7 @@
 
 🎱 A modern and elegant web-based graphical interface for the Bingo drum simulator.
 
-![Deno](https://img.shields.io/badge/deno-v2.0-blue)
+![Deno](https://img.shields.io/badge/deno-v2.9-blue)
 ![License](https://img.shields.io/badge/license-GPLv3-green)
 
 ## ✨ Features
@@ -22,7 +22,7 @@
 
 ### Prerequisites
 
-- [Deno](https://deno.land/) v2.0 or higher
+- [Deno](https://deno.land/) v2.9 or higher
 
 ### Installation
 
