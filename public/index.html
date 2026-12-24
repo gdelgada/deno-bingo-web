@@ -191,6 +191,20 @@
 					</div>
 				</div>
 
+				<!-- QR code to join the room (host only) -->
+				<details id="roomQr" class="room-qr" open hidden>
+					<summary id="roomQrTitle" data-i18n="qrTitle">
+						QR code to join
+					</summary>
+					<div id="roomQrCode" class="room-qr-code"></div>
+					<p id="roomQrHint" data-i18n="qrHint">
+						Scan it with the phone camera
+					</p>
+					<p id="roomQrLocalOnly" data-i18n="qrLocalOnly" hidden>
+						Phones cannot open "localhost"
+					</p>
+				</details>
+
 				<!-- Options for this device (host and players) -->
 				<fieldset class="game-options" id="gameOptions">
 					<legend
@@ -323,6 +337,8 @@
 
 		<script src="i18n.js"></script>
 		<script src="options.js"></script>
+		<script src="vendor/qrcode.js"></script>
+		<script src="room-link.js"></script>
 		<script src="app.js"></script>
 	</body>
 </html>

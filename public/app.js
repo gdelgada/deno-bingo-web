@@ -87,6 +87,10 @@ const elements = {
 	gameOverOverlay: document.getElementById('gameOverOverlay'),
 	roomCodeDisplay: document.getElementById('roomCodeDisplay'),
 	currentRoomCode: document.getElementById('currentRoomCode'),
+	roomQr: document.getElementById('roomQr'),
+	roomQrCode: document.getElementById('roomQrCode'),
+	roomQrHint: document.getElementById('roomQrHint'),
+	roomQrLocalOnly: document.getElementById('roomQrLocalOnly'),
 	controls: document.querySelector('.controls'),
 };
 
@@ -127,6 +131,7 @@ function handleWebSocketMessage(data) {
 		case 'ROOM_CREATED':
 			gameState.roomId = data.roomId;
 			updateRoomCodeDisplay();
+			showRoomQr();
 			// The server keeps this state and sends it to players who join
 			broadcastGameState();
 			break;
@@ -139,7 +144,7 @@ function handleWebSocketMessage(data) {
 			break;
 		case 'HOST_DISCONNECTED':
 			alert('Host disconnected');
-			globalThis.location.reload();
+			leaveRoom();
 			break;
 		case 'ERROR':
 			alert(data.message);
@@ -198,6 +203,39 @@ function updateRoomCodeDisplay() {
 	} else {
 		elements.roomCodeDisplay.style.display = 'none';
 	}
+}
+
+// ==================== ROOM LINK & QR ====================
+function showRoomQr() {
+	const { origin, hostname } = globalThis.location;
+	const isLocalOnly = roomLink.isLocalOnly(hostname);
+	elements.roomQrCode.hidden = isLocalOnly;
+	elements.roomQrHint.hidden = isLocalOnly;
+	elements.roomQrLocalOnly.hidden = !isLocalOnly;
+	if (!isLocalOnly) {
+		const qr = roomLink.createQr(roomLink.create(origin, gameState.roomId));
+		qr.setAttribute('aria-labelledby', 'roomQrTitle');
+		elements.roomQrCode.replaceChildren(qr);
+	}
+	elements.roomQr.hidden = false;
+}
+
+/**
+ * Opens the join screen with the code of the link. It does not join by
+ * itself: phones only allow speech and vibration after a tap.
+ */
+function openRoomLink() {
+	const code = roomLink.parseCode(globalThis.location.hash);
+	if (!code || gameState.roomId) return;
+	elements.roomCodeInput.value = code;
+	showScreen('joinScreen');
+	elements.joinRoomBtn.focus();
+}
+
+/** Goes back to the start, forgetting the room of the link. */
+function leaveRoom() {
+	history.replaceState(null, '', globalThis.location.pathname);
+	globalThis.location.reload();
 }
 
 // ==================== PARTICLE ANIMATION ====================
@@ -319,6 +357,8 @@ function showScreen(screenId) {
 	if (screenId === 'gameScreen') {
 		document.getElementById(screenId).style.display = 'block'; // Override flex
 	}
+	// The previous screen may have been scrolled down
+	globalThis.scrollTo(0, 0);
 }
 
 function startGameHost() {
@@ -438,7 +478,7 @@ function resetGame() {
 	// Only Host can reset properly to NEW GAME setup
 	// But let's just reload for now, simpler
 	if (gameState.ws) gameState.ws.close();
-	globalThis.location.reload();
+	leaveRoom();
 }
 
 // ==================== DEVICE OPTIONS ====================
@@ -487,8 +527,11 @@ function initOptions() {
 	}
 
 	// After using the mouse, give the space bar back to drawing balls
-	elements.optionsPanel.addEventListener('pointerup', (e) => {
-		if (e.target.closest('label')?.querySelector('input')) {
+	elements.gameScreen.addEventListener('pointerup', (e) => {
+		if (
+			e.target.closest('summary') ||
+			e.target.closest('label')?.querySelector('input')
+		) {
 			setTimeout(() => document.activeElement?.blur());
 		}
 	});
@@ -550,8 +593,9 @@ document.addEventListener('keydown', (e) => {
 		gameState.isHost &&
 		gameState.isGameActive && e.code === 'Space' &&
 		!elements.nextBallBtn.disabled &&
-		// Space must keep working on the options themselves
-		!elements.optionsPanel.contains(e.target)
+		// Space must keep working on the options and the QR themselves
+		!elements.optionsPanel.contains(e.target) &&
+		!elements.roomQr.contains(e.target)
 	) {
 		e.preventDefault();
 		drawNextBall();
@@ -565,5 +609,7 @@ if (typeof i18n !== 'undefined') {
 }
 
 initOptions();
+openRoomLink();
+globalThis.addEventListener('hashchange', openRoomLink);
 createParticles();
 console.log('🎱 Bingo Master initialized!');

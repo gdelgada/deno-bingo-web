@@ -15,6 +15,7 @@
   },
   "lint": {
     "include": ["src/", "public/", "tests/"],
+    "exclude": ["public/vendor/"],
     "rules": {
       "tags": ["recommended"]
     }
@@ -26,6 +27,7 @@
     "semiColons": true,
     "singleQuote": true,
     "proseWrap": "preserve",
-    "include": ["src/", "public/", "tests/"]
+    "include": ["src/", "public/", "tests/"],
+    "exclude": ["public/vendor/"]
   }
 }
