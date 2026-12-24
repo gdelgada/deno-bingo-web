@@ -15,6 +15,7 @@
   - **Space**: Draw next ball during game
 - 🎉 **Special Effects**: Celebratory confetti when completing the game
 - 🎲 **Rolling Animation**: Visual simulation when drawing each ball
+- 🔳 **Join by QR Code**: The host's screen shows a QR code that opens the room on the player's phone
 - ♿ **Accessibility Options**: The host and each player can turn these on or off on their own device
   - Read each number aloud, in Spanish (Spain) or English depending on the selected language
   - Show the latest ball as a very large, high-contrast number
@@ -158,6 +159,8 @@ deno-bingo-web/
 ├── public/              # Static files
 │   ├── index.html      # Main interface
 │   ├── styles.css      # Premium styles
+│   ├── room-link.js    # Room links and QR code
+│   ├── vendor/         # Third-party code (QR generator)
 │   ├── options.js      # Voice, big number and vibration options
 │   └── app.js          # Game logic
 ├── src/

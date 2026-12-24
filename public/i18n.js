@@ -43,6 +43,12 @@ const translations = {
 		shareCode: 'Share this code with players',
 		waitingForHost: 'Waiting for host...',
 
+		// Game Screen - QR code
+		qrTitle: 'QR code to join',
+		qrHint: 'Scan it with the phone camera to join the room',
+		qrLocalOnly:
+			"To show the QR code, open this page with your computer's IP address (for example, http://192.168.1.X:8000) instead of localhost, and create the room again.",
+
 		// Game Screen - Options
 		optionsTitle: 'Options on this device',
 		optionVoice: 'Read number aloud',
@@ -105,6 +111,12 @@ const translations = {
 		roomCode: 'Código de Sala',
 		shareCode: 'Comparte este código con los jugadores',
 		waitingForHost: 'Esperando al anfitrión...',
+
+		// Game Screen - QR code
+		qrTitle: 'Código QR para unirse',
+		qrHint: 'Escanéalo con la cámara del móvil para entrar en la sala',
+		qrLocalOnly:
+			'Para mostrar el código QR, abre esta página con la IP de tu ordenador (por ejemplo, http://192.168.1.X:8000) en lugar de localhost y crea la sala de nuevo.',
 
 		// Game Screen - Options
 		optionsTitle: 'Opciones de este dispositivo',
