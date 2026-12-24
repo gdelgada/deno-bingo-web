@@ -29,7 +29,14 @@ function getFalsePositions(drum) {
 }
 
 function getRandomIndex(array) {
-	return Math.floor(Math.random() * array.length);
+	// Use a CSPRNG so draws cannot be predicted from previous ones, and
+	// reject values past the last full multiple to avoid modulo bias.
+	const limit = Math.floor(2 ** 32 / array.length) * array.length;
+	const buffer = new Uint32Array(1);
+	do {
+		crypto.getRandomValues(buffer);
+	} while (buffer[0] >= limit);
+	return buffer[0] % array.length;
 }
 
 // ==================== UI ELEMENTS ====================

@@ -1,5 +1,5 @@
-import { serveDir } from '@std/http/file-server';
 import { dirname, fromFileUrl, join } from '@std/path';
+import { createHandler } from './handler.ts';
 
 const PORT = 8000;
 
@@ -15,11 +15,4 @@ console.log(
 	`\n✨ Open your browser and navigate to http://localhost:${PORT}\n`,
 );
 
-Deno.serve({ port: PORT }, (req) => {
-	return serveDir(req, {
-		fsRoot: publicDir,
-		urlRoot: '',
-		showDirListing: false,
-		enableCors: true,
-	});
-});
+Deno.serve({ port: PORT }, createHandler(publicDir));

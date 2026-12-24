@@ -154,7 +154,8 @@ body[data-theme='summer']::before {
 }
 
 @keyframes float {
-	0%, 100% {
+	0%,
+	100% {
 		transform: translateY(0) translateX(0);
 	}
 	25% {
@@ -206,7 +207,8 @@ body[data-theme='summer']::before {
 }
 
 @keyframes bounce {
-	0%, 100% {
+	0%,
+	100% {
 		transform: translateY(0);
 	}
 	50% {
@@ -465,7 +467,8 @@ select.input-field option {
 }
 
 @keyframes pulse {
-	0%, 100% {
+	0%,
+	100% {
 		transform: scale(1);
 	}
 	50% {
@@ -636,7 +639,8 @@ select.input-field option {
 }
 
 @keyframes glow {
-	0%, 100% {
+	0%,
+	100% {
 		box-shadow:
 			var(--shadow-md),
 			0 0 25px rgba(238, 9, 121, 0.6);
