@@ -365,3 +365,12 @@ $env:SERVER_PORT=3000; .\output\bingo-web.exe
 ---
 
 **¿Preguntas?** Abre un issue en el repositorio.
+
+## 🔒 Salas detrás de un proxy inverso
+
+Si publicas el servidor detrás de un proxy inverso (nginx, Traefik, Caddy...):
+
+- **Conserva la cabecera `Host` original.** Solo se aceptan conexiones a las salas desde la propia web, así que el servidor compara `Origin` con `Host`.
+- **Limita las peticiones en el proxy.** El servidor limita los códigos de sala incorrectos por dirección IP, pero detrás de un proxy todos los jugadores comparten su dirección y, por tanto, el mismo límite.
+
+Los límites de salas, jugadores y mensajes están en `DEFAULT_LIMITS`, en `src/rooms.ts`.

@@ -12,8 +12,15 @@ on:
         required: true
         type: string
 
+permissions:
+  contents: read
+
 jobs:
+  test:
+    uses: ./.github/workflows/deno-build.yml
+
   create-release:
+    needs: test
     runs-on: ubuntu-latest
     
     permissions:
@@ -21,25 +28,27 @@ jobs:
     
     steps:
       - name: Setup deno
-        uses: denoland/setup-deno@v2
+        uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
         with:
-          deno-version: v2.x
+          deno-version: v2.9.x
           cache: true
 
       - name: Check out repository code
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - name: Compile for Linux
-        run: deno compile --allow-env --allow-net --allow-read --include public -o bingo-web-linux src/server.ts
+        run: deno compile --allow-env=PUBLIC_DIR,SERVER_PORT,DENO_ENV --allow-net=0.0.0.0 --allow-read --include public -o bingo-web-linux src/server.ts
 
       - name: Compile for Windows
-        run: deno compile --target x86_64-pc-windows-msvc --allow-env --allow-net --allow-read --include public -o bingo-web-windows.exe src/server.ts
+        run: deno compile --target x86_64-pc-windows-msvc --allow-env=PUBLIC_DIR,SERVER_PORT,DENO_ENV --allow-net=0.0.0.0 --allow-read --include public -o bingo-web-windows.exe src/server.ts
 
       - name: Compile for macOS
-        run: deno compile --target x86_64-apple-darwin --allow-env --allow-net --allow-read --include public -o bingo-web-macos src/server.ts
+        run: deno compile --target x86_64-apple-darwin --allow-env=PUBLIC_DIR,SERVER_PORT,DENO_ENV --allow-net=0.0.0.0 --allow-read --include public -o bingo-web-macos src/server.ts
 
       - name: Create Release
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@de2c0eb89ae2a093876385947365aca7b0e5f844 # v1
         with:
           tag_name: ${{ github.event.inputs.version || github.ref_name }}
           name: Release ${{ github.event.inputs.version || github.ref_name }}

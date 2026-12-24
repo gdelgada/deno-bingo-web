@@ -1,3 +1,6 @@
+// Must match ROOM_CODE_LENGTH in src/rooms.ts
+const ROOM_CODE_LENGTH = 6;
+
 // ==================== STATE MANAGEMENT ====================
 const gameState = {
 	drum: [],
@@ -115,6 +118,8 @@ function handleWebSocketMessage(data) {
 		case 'ROOM_CREATED':
 			gameState.roomId = data.roomId;
 			updateRoomCodeDisplay();
+			// The server keeps this state and sends it to players who join
+			broadcastGameState();
 			break;
 		case 'JOINED_ROOM':
 			gameState.roomId = data.roomId;
@@ -122,10 +127,6 @@ function handleWebSocketMessage(data) {
 			break;
 		case 'GAME_UPDATE':
 			updateGameStateFromHost(data.payload);
-			break;
-		case 'PLAYER_JOINED':
-			// New player joined, send current state
-			broadcastGameState();
 			break;
 		case 'HOST_DISCONNECTED':
 			alert('Host disconnected');
@@ -439,7 +440,7 @@ elements.backFromSetupBtn.addEventListener(
 // Actions
 elements.startGameBtn.addEventListener('click', startGameHost);
 elements.joinRoomBtn.addEventListener('click', () => {
-	if (elements.roomCodeInput.value.length === 4) {
+	if (elements.roomCodeInput.value.length === ROOM_CODE_LENGTH) {
 		gameState.isHost = false;
 		connectWebSocket();
 	}
@@ -459,7 +460,10 @@ elements.drumSizeInput.addEventListener('keypress', (e) => {
 	if (e.key === 'Enter') startGameHost();
 });
 elements.roomCodeInput.addEventListener('keypress', (e) => {
-	if (e.key === 'Enter' && elements.roomCodeInput.value.length === 4) {
+	if (
+		e.key === 'Enter' &&
+		elements.roomCodeInput.value.length === ROOM_CODE_LENGTH
+	) {
 		gameState.isHost = false;
 		connectWebSocket();
 	}
