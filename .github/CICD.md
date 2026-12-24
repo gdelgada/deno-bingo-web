@@ -7,22 +7,21 @@ Este documento explica cómo está configurado el flujo CI/CD para construir y d
 ### 1. Deno Build (`deno-build.yml`)
 Este workflow se encarga de validar y compilar el código:
 
-- **Triggers**: Push a `main`/`develop`, Pull Requests, Manual
+- **Triggers**: Push a `main`/`develop`, Pull Requests, Manual, y desde los workflows de Docker y Release
 - **Acciones**:
   - ✅ Verifica el formato del código (`deno fmt`)
   - ✅ Ejecuta el linter (`deno lint`)
   - ✅ Ejecuta los tests unitarios
   - ✅ Compila la aplicación
-  - 📦 Sube el binario compilado como artefacto
 
 ### 2. Docker Build & Deploy (`docker-deploy.yml`)
 Este workflow construye y despliega la imagen Docker:
 
 - **Triggers**: 
   - Push a `main`/`develop`
-  - Después de que `Deno Build` se complete exitosamente en `main`
   - Manual
 - **Acciones**:
+  - ✅ Ejecuta `Deno Build` y solo continúa si termina bien
   - 🐳 Construye la imagen Docker
   - 🏷️ Genera tags automáticos basados en la rama/commit
   - 📤 Sube la imagen al registry configurado

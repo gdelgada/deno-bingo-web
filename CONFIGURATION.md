@@ -365,3 +365,12 @@ $env:SERVER_PORT=3000; .\output\bingo-web.exe
 ---
 
 **¿Preguntas?** Abre un issue en el repositorio.
+
+## 🔒 Game rooms behind a reverse proxy
+
+If you publish the server behind a reverse proxy (nginx, Traefik, Caddy...):
+
+- **Keep the original `Host` header.** Room connections are only accepted from the same site, so the server compares `Origin` with `Host`.
+- **Add rate limiting in the proxy.** The server limits wrong room codes per IP address, but behind a proxy every player shares the proxy's address, and so the same limit.
+
+The limits for rooms, players and messages are in `DEFAULT_LIMITS`, in `src/rooms.ts`.

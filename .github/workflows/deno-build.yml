@@ -2,6 +2,7 @@ name: Deno Build
 run-name: Deno Build 🚀
 on:
   workflow_dispatch:
+  workflow_call: # Reused by docker-deploy.yml and release.yml
   push:
     branches:
       - main
