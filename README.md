@@ -15,6 +15,10 @@
   - **Space**: Draw next ball during game
 - 🎉 **Special Effects**: Celebratory confetti when completing the game
 - 🎲 **Rolling Animation**: Visual simulation when drawing each ball
+- ♿ **Accessibility Options**: The host and each player can turn these on or off on their own device
+  - Read each number aloud, in Spanish (Spain) or English depending on the selected language
+  - Show the latest ball as a very large, high-contrast number
+  - Vibrate when a new ball is drawn (not available on iPhone or iPad)
 - 🌐 **No Dependencies**: HTML5, CSS3, and vanilla JavaScript
 - ⚡ **Deno Server**: Lightweight and efficient backend
 
@@ -154,6 +158,7 @@ deno-bingo-web/
 ├── public/              # Static files
 │   ├── index.html      # Main interface
 │   ├── styles.css      # Premium styles
+│   ├── options.js      # Voice, big number and vibration options
 │   └── app.js          # Game logic
 ├── src/
 │   └── server.ts       # Deno server

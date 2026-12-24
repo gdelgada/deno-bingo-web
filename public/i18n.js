@@ -43,6 +43,13 @@ const translations = {
 		shareCode: 'Share this code with players',
 		waitingForHost: 'Waiting for host...',
 
+		// Game Screen - Options
+		optionsTitle: 'Options on this device',
+		optionVoice: 'Read number aloud',
+		optionBigNumber: 'Big number',
+		optionVibration: 'Vibrate',
+		optionUnavailable: 'Not available on this device',
+
 		// Game Screen - Controls
 		drawNextBall: 'Draw Next Ball',
 		newGame: 'New Game',
@@ -98,6 +105,13 @@ const translations = {
 		roomCode: 'Código de Sala',
 		shareCode: 'Comparte este código con los jugadores',
 		waitingForHost: 'Esperando al anfitrión...',
+
+		// Game Screen - Options
+		optionsTitle: 'Opciones de este dispositivo',
+		optionVoice: 'Leer número en voz alta',
+		optionBigNumber: 'Número en grande',
+		optionVibration: 'Vibrar',
+		optionUnavailable: 'No disponible en este dispositivo',
 
 		// Game Screen - Controls
 		drawNextBall: 'Sacar Siguiente Bola',
@@ -185,11 +199,10 @@ const i18n = {
 			}
 		});
 
-		// Update language selector
-		const langSelect = document.getElementById('languageSelect');
-		if (langSelect) {
-			langSelect.value = lang;
-		}
+		// Update language selectors
+		document.querySelectorAll('.language-select').forEach((select) => {
+			select.value = lang;
+		});
 	},
 };
 

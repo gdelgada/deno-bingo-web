@@ -124,7 +124,8 @@
 					<div class="input-group">
 						<label for="languageSelect" data-i18n="languageLabel"
 						>Language</label>
-						<select id="languageSelect" class="input-field">
+						<select id="languageSelect"
+							class="input-field language-select">
 							<option value="en">🇬🇧 English</option>
 							<option value="es">🇪🇸 Español</option>
 						</select>
@@ -189,6 +190,53 @@
 						Share this code with players
 					</div>
 				</div>
+
+				<!-- Options for this device (host and players) -->
+				<fieldset class="game-options" id="gameOptions">
+					<legend
+						data-i18n="optionsTitle">Options on this device</legend>
+					<div class="game-options-list">
+						<label class="option-toggle">
+							<input type="checkbox" id="voiceToggle">
+							<span aria-hidden="true">🔊</span>
+							<span>
+								<span
+									data-i18n="optionVoice">Read number aloud</span>
+								<small data-i18n="optionUnavailable" hidden>
+									Not available on this device
+								</small>
+							</span>
+						</label>
+						<label class="option-toggle">
+							<input type="checkbox" id="bigNumberToggle">
+							<span aria-hidden="true">🔍</span>
+							<span>
+								<span
+									data-i18n="optionBigNumber">Big number</span>
+								<small data-i18n="optionUnavailable" hidden>
+									Not available on this device
+								</small>
+							</span>
+						</label>
+						<label class="option-toggle">
+							<input type="checkbox" id="vibrationToggle">
+							<span aria-hidden="true">📳</span>
+							<span>
+								<span data-i18n="optionVibration">Vibrate</span>
+								<small data-i18n="optionUnavailable" hidden>
+									Not available on this device
+								</small>
+							</span>
+						</label>
+						<label class="option-toggle">
+							<span data-i18n="languageLabel">Language</span>
+							<select class="language-select">
+								<option value="en">🇬🇧 English</option>
+								<option value="es">🇪🇸 Español</option>
+							</select>
+						</label>
+					</div>
+				</fieldset>
 
 				<!-- Stats Bar -->
 				<div class="stats-bar">
@@ -274,6 +322,7 @@
 		</div>
 
 		<script src="i18n.js"></script>
+		<script src="options.js"></script>
 		<script src="app.js"></script>
 	</body>
 </html>
