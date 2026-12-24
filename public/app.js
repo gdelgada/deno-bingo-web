@@ -64,13 +64,20 @@ const elements = {
 	newGameBtn: document.getElementById('newGameBtn'),
 
 	// Inputs
-	languageSelect: document.getElementById('languageSelect'),
+	languageSelects: document.querySelectorAll('.language-select'),
 	gameThemeSelect: document.getElementById('gameTheme'),
 	drumSizeInput: document.getElementById('drumSize'),
 	roomCodeInput: document.getElementById('roomCodeInput'),
+	optionsPanel: document.getElementById('gameOptions'),
+	optionToggles: {
+		voice: document.getElementById('voiceToggle'),
+		bigNumber: document.getElementById('bigNumberToggle'),
+		vibration: document.getElementById('vibrationToggle'),
+	},
 
 	// Displays
 	board: document.getElementById('board'),
+	latestBallContainer: document.querySelector('.latest-ball-container'),
 	latestBallNumber: document.getElementById('latestBallNumber'),
 	calledCount: document.getElementById('calledCount'),
 	remainingCount: document.getElementById('remainingCount'),
@@ -85,6 +92,8 @@ const elements = {
 
 // ==================== WEBSOCKET LOGIC ====================
 function connectWebSocket() {
+	gameOptions.unlockSpeech();
+
 	const protocol = globalThis.location.protocol === 'https:' ? 'wss:' : 'ws:';
 	const url = `${protocol}//${globalThis.location.host}`;
 
@@ -158,6 +167,10 @@ function broadcastGameState() {
 }
 
 function updateGameStateFromHost(payload) {
+	// The first state after joining is not a new ball
+	const isNewBall = gameState.drum.length > 0 &&
+		payload.lastBall !== null && payload.lastBall !== gameState.lastBall;
+
 	gameState.drum = payload.drum;
 	gameState.lastBall = payload.lastBall;
 	gameState.drumSize = payload.drumSize;
@@ -171,6 +184,7 @@ function updateGameStateFromHost(payload) {
 
 	renderBoard();
 	updateStats();
+	if (isNewBall) gameOptions.announceBall(payload.lastBall);
 
 	if (!payload.isGameActive && getFalsePositions(payload.drum).length === 0) {
 		gameOver();
@@ -334,6 +348,7 @@ function startGameHost() {
 
 	renderBoard();
 	updateStats();
+	showBigNumber();
 
 	connectWebSocket(); // Connect and create room
 }
@@ -349,6 +364,7 @@ function enterSpectatorMode() {
 	// Initial empty render until update arrives
 	renderBoard();
 	updateStats();
+	showBigNumber();
 }
 
 function drawNextBall() {
@@ -371,7 +387,10 @@ function drawNextBall() {
 	let rollCount = 0;
 	const rollInterval = setInterval(() => {
 		const randomNum = Math.floor(Math.random() * gameState.drumSize) + 1;
-		elements.latestBallNumber.textContent = randomNum;
+		// Big numbers changing this fast would flash across the screen
+		elements.latestBallNumber.textContent = gameOptions.isOn('bigNumber')
+			? '…'
+			: randomNum;
 		rollCount++;
 
 		if (rollCount >= 10) {
@@ -387,6 +406,7 @@ function drawNextBall() {
 			// Update UI
 			renderBoard();
 			updateStats();
+			gameOptions.announceBall(gameState.lastBall);
 
 			// Broadcast update
 			broadcastGameState();
@@ -421,6 +441,59 @@ function resetGame() {
 	globalThis.location.reload();
 }
 
+// ==================== DEVICE OPTIONS ====================
+function showBigNumber() {
+	const isOn = gameOptions.isOn('bigNumber');
+	document.body.classList.toggle('big-number', isOn);
+	if (isOn) elements.latestBallContainer.scrollIntoView();
+}
+
+/** Applies a change made by the user, showing right away that it works. */
+function changeOption(name, value) {
+	gameOptions.set(name, value);
+	switch (name) {
+		case 'bigNumber':
+			showBigNumber();
+			break;
+		case 'voice':
+			if (value) {
+				gameOptions.speak(
+					String(gameState.lastBall ?? i18n.t('optionVoice')),
+				);
+			} else {
+				speechSynthesis.cancel();
+			}
+			break;
+		case 'vibration':
+			if (value) gameOptions.vibrate();
+			break;
+	}
+}
+
+function initOptions() {
+	// Voices load in the background after the first request
+	if (gameOptions.isSupported('voice')) speechSynthesis.getVoices();
+
+	for (const [name, toggle] of Object.entries(elements.optionToggles)) {
+		toggle.checked = gameOptions.isOn(name);
+		if (!gameOptions.isSupported(name)) {
+			toggle.disabled = true;
+			toggle.closest('label').querySelector('small').hidden = false;
+		}
+		toggle.addEventListener(
+			'change',
+			() => changeOption(name, toggle.checked),
+		);
+	}
+
+	// After using the mouse, give the space bar back to drawing balls
+	elements.optionsPanel.addEventListener('pointerup', (e) => {
+		if (e.target.closest('label')?.querySelector('input')) {
+			setTimeout(() => document.activeElement?.blur());
+		}
+	});
+}
+
 // ==================== EVENT LISTENERS ====================
 // Navigation
 elements.hostGameBtn.addEventListener('click', () => showScreen('setupScreen'));
@@ -451,8 +524,10 @@ elements.resetGameBtn.addEventListener('click', resetGame);
 elements.newGameBtn.addEventListener('click', resetGame);
 
 // Language change handler
-elements.languageSelect.addEventListener('change', (e) => {
-	i18n.setLanguage(e.target.value);
+elements.languageSelects.forEach((select) => {
+	select.addEventListener('change', (e) => {
+		i18n.setLanguage(e.target.value);
+	});
 });
 
 // Allow Enter key to start/join
@@ -474,7 +549,9 @@ document.addEventListener('keydown', (e) => {
 	if (
 		gameState.isHost &&
 		gameState.isGameActive && e.code === 'Space' &&
-		!elements.nextBallBtn.disabled
+		!elements.nextBallBtn.disabled &&
+		// Space must keep working on the options themselves
+		!elements.optionsPanel.contains(e.target)
 	) {
 		e.preventDefault();
 		drawNextBall();
@@ -487,5 +564,6 @@ if (typeof i18n !== 'undefined') {
 	i18n.init();
 }
 
+initOptions();
 createParticles();
 console.log('🎱 Bingo Master initialized!');
