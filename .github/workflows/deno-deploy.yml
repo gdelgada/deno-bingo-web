@@ -4,12 +4,21 @@ on:
   repository_dispatch:
     types: [deno_deploy.build.routed] # Listen for successful builds
 
+permissions: {}
+
 jobs:
   notify:
     runs-on: ubuntu-latest
     steps:
       - name: Test the preview_url
+        env:
+          # Pass untrusted payload data through env, never inline in the script
+          PREVIEW_URL: ${{ github.event.client_payload.revision.preview_url }}
         run: |
-          echo "The Deno Deploy app is available at ${{ github.event.client_payload.revision.preview_url }}"
-          curl -I ${{ github.event.client_payload.revision.preview_url }}
+          if [[ ! "$PREVIEW_URL" =~ ^https://[A-Za-z0-9.-]+(/[A-Za-z0-9._~/-]*)?$ ]]; then
+            echo "Unexpected preview_url in payload" >&2
+            exit 1
+          fi
+          echo "The Deno Deploy app is available at $PREVIEW_URL"
+          curl -I --proto '=https' -- "$PREVIEW_URL"
 
