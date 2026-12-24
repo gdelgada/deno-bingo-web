@@ -17,25 +17,25 @@ The executable will be created in `output/bingo-web` (or `bingo-web.exe` on Wind
 ### For Windows
 
 ```bash
-deno compile --allow-env=PUBLIC_DIR --allow-net=0.0.0.0:8000 --allow-read --include public --target x86_64-pc-windows-msvc -o output/bingo-web-windows.exe src/server.ts
+deno compile --allow-env=PUBLIC_DIR,SERVER_PORT,DENO_ENV --allow-net=0.0.0.0 --allow-read --include public --target x86_64-pc-windows-msvc -o output/bingo-web-windows.exe src/server.ts
 ```
 
 ### For Linux
 
 ```bash
-deno compile --allow-env=PUBLIC_DIR --allow-net=0.0.0.0:8000 --allow-read --include public --target x86_64-unknown-linux-gnu -o output/bingo-web-linux src/server.ts
+deno compile --allow-env=PUBLIC_DIR,SERVER_PORT,DENO_ENV --allow-net=0.0.0.0 --allow-read --include public --target x86_64-unknown-linux-gnu -o output/bingo-web-linux src/server.ts
 ```
 
 ### For macOS (Intel)
 
 ```bash
-deno compile --allow-env=PUBLIC_DIR --allow-net=0.0.0.0:8000 --allow-read --include public --target x86_64-apple-darwin -o output/bingo-web-macos src/server.ts
+deno compile --allow-env=PUBLIC_DIR,SERVER_PORT,DENO_ENV --allow-net=0.0.0.0 --allow-read --include public --target x86_64-apple-darwin -o output/bingo-web-macos src/server.ts
 ```
 
 ### For macOS (Apple Silicon)
 
 ```bash
-deno compile --allow-env=PUBLIC_DIR --allow-net=0.0.0.0:8000 --allow-read --include public --target aarch64-apple-darwin -o output/bingo-web-macos-arm src/server.ts
+deno compile --allow-env=PUBLIC_DIR,SERVER_PORT,DENO_ENV --allow-net=0.0.0.0 --allow-read --include public --target aarch64-apple-darwin -o output/bingo-web-macos-arm src/server.ts
 ```
 
 ## Using the Executable
@@ -56,8 +56,8 @@ To run it:
 ## Required Permissions
 
 The executable requires the following permissions:
-- `--allow-env=PUBLIC_DIR`: To read the optional `PUBLIC_DIR` variable
-- `--allow-net=0.0.0.0:8000`: To start the HTTP server on port 8000 (no outbound access)
+- `--allow-env=PUBLIC_DIR,SERVER_PORT,DENO_ENV`: To read the optional configuration variables
+- `--allow-net=0.0.0.0`: To start the HTTP server on the configured port (no outbound access)
 - `--allow-read`: To read static files from the `public/` folder
 
 These permissions are embedded in the compiled executable.

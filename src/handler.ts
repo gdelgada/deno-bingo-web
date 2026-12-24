@@ -4,6 +4,8 @@ import { serveDir } from '@std/http/file-server';
 const CONTENT_SECURITY_POLICY = [
 	"default-src 'none'",
 	"script-src 'self'",
+	// Game rooms connect back to this server over WebSocket
+	"connect-src 'self'",
 	"style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
 	'font-src https://fonts.gstatic.com',
 	"img-src 'self' data:",

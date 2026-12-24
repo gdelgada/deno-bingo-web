@@ -41,6 +41,56 @@ deno task dev
 
 Then open your browser at: **http://localhost:8000**
 
+### ⚙️ Configuration
+
+The application supports configuration through environment variables. You can set them directly or use a `.env` file.
+
+#### Using a `.env` file (Recommended)
+
+1. Copy the example file:
+   ```bash
+   cp .env.example .env
+   ```
+
+2. Edit `.env` and customize your settings:
+   ```bash
+   # Example .env content
+   SERVER_PORT=3000
+   DENO_ENV=development
+   ```
+
+3. Run the application:
+   ```bash
+   deno task dev
+   ```
+   
+   The `.env` file will be automatically loaded! ✅
+
+#### Using Environment Variables Directly
+
+Alternatively, you can set environment variables directly:
+
+```bash
+# Linux/Mac
+SERVER_PORT=3000 deno task dev
+
+# Windows (PowerShell)
+$env:SERVER_PORT=3000; deno task dev
+
+# Windows (CMD)
+set SERVER_PORT=3000 && deno task dev
+```
+
+#### Available Variables
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `SERVER_PORT` | Port where the server listens | `8000` |
+| `DENO_ENV` | Runtime environment (`development` or `production`) | `production` |
+| `PUBLIC_DIR` | Public files directory (optional) | `./public` |
+
+> 📖 For detailed configuration options and advanced usage, see [CONFIGURATION.md](CONFIGURATION.md)
+
 ### Compile to Executable
 
 To create a standalone executable with all files included:
@@ -52,6 +102,35 @@ deno task compile
 The executable will be in `output/bingo-web` (or `bingo-web.exe` on Windows).
 
 > **Note**: The executable includes all HTML, CSS, and JavaScript files. Simply run it and open your browser at http://localhost:8000
+
+### 🐳 Run with Docker
+
+Quick start with Docker:
+
+```bash
+# Development (build local)
+docker-compose --profile dev up -d
+
+# Production (from registry)
+docker-compose --profile prod up -d
+```
+
+**💡 Helper Script**: Usa el script interactivo para gestión fácil:
+
+```bash
+./docker-helper.sh
+```
+
+For detailed instructions on using helper scripts, see [CONTAINER-HELPERS.md](CONTAINER-HELPERS.md).
+
+### 🚀 CI/CD & Deployment
+
+This project includes GitHub Actions workflows for:
+- ✅ Automated testing and compilation
+- 🐳 Docker image building
+- 📦 Deployment to container registry
+
+See [.github/CICD.md](.github/CICD.md) for detailed CI/CD configuration and deployment guides.
 
 ## 🎮 How to Play
 
@@ -78,6 +157,7 @@ deno-bingo-web/
 │   └── app.js          # Game logic
 ├── src/
 │   └── server.ts       # Deno server
+├── .env.example        # Environment variables template
 ├── deno.json           # Deno configuration
 ├── DESIGN.md           # Design documentation
 └── README.md           # This documentation
